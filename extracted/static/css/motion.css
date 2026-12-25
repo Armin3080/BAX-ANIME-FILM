@@ -1,0 +1,109 @@
+/* Shared visual treatments */
+:root {
+  --motion-ease: cubic-bezier(.2,.7,.2,1);
+  --motion-line: rgba(179,156,255,.2);
+}
+.topbar-inner {
+  border-color: var(--motion-line);
+  box-shadow: 0 10px 34px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.045);
+}
+.nav-links a, .nav-links button, .btn, .ctrl {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease,
+    box-shadow .22s ease, transform .22s var(--motion-ease);
+}
+.btn-primary {
+  box-shadow: 0 5px 16px rgba(111,72,211,.23), inset 0 1px rgba(255,255,255,.2);
+}
+.btn-primary:hover { box-shadow: 0 7px 22px rgba(129,91,231,.35); }
+.btn:focus-visible, .anime-card:focus-visible, .nav-links a:focus-visible {
+  outline: 2px solid var(--accent-hi); outline-offset: 3px;
+}
+.anime-card {
+  border-color: rgba(173,151,240,.15);
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+  transition: transform .26s var(--motion-ease), border-color .22s ease, box-shadow .26s ease;
+}
+.anime-card:hover, .anime-card:focus-visible {
+  border-color: rgba(174,142,255,.55);
+  box-shadow: 0 12px 30px rgba(0,0,0,.3), 0 0 0 1px rgba(151,115,255,.12);
+}
+.anime-card-media { isolation: isolate; }
+.anime-card-media::after {
+  content: ""; position: absolute; inset: 45% 0 0; pointer-events: none;
+  background: linear-gradient(transparent, rgba(10,8,19,.32));
+}
+.anime-score { z-index: 1; }
+.feature-card, .howto-card, .room-card, .dash-card, .watch-info {
+  border-color: var(--motion-line);
+}
+.feature-icon {
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 6px 16px rgba(102,68,192,.12);
+}
+input:not([type="range"]):focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent-hi); outline-offset: 2px;
+}
+.page-head {
+  position: relative; isolation: isolate;
+  padding: clamp(16px, 2.5vw, 26px);
+  border: 1px solid var(--motion-line); border-radius: var(--r-lg);
+  background: linear-gradient(115deg, rgba(86,61,143,.18), rgba(24,22,35,.18));
+}
+.page-head::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset-inline-end: 0; top: 0; bottom: 0; width: min(42%, 300px);
+  background: url("../images/cinema-motion.svg") center / contain no-repeat;
+  opacity: .48; mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+[dir="rtl"] .page-head::after { mask-image: linear-gradient(to left, transparent, #000 45%); }
+
+/* Original cinema artwork on the home page */
+.cf-hero-preview {
+  isolation: isolate;
+  min-height: clamp(330px, 36vw, 490px);
+  padding: clamp(14px, 2.5vw, 36px);
+}
+.hero-motion-art {
+  position: absolute; z-index: -1; pointer-events: none;
+  width: 120%; height: 118%; max-width: none;
+  left: -10%; top: -9%; object-fit: contain;
+  transform: translate(calc(var(--art-x, 0) * 1px), calc(var(--art-y, 0) * 1px));
+  transition: transform .65s var(--motion-ease);
+}
+.cf-hero-preview .cf-mock-room {
+  border-color: rgba(196,174,255,.3);
+  box-shadow: 0 22px 55px rgba(0,0,0,.4), 0 0 35px rgba(112,76,207,.14);
+  translate: calc(var(--card-x, 0) * 1px) calc(var(--card-y, 0) * 1px);
+  transition: translate .55s var(--motion-ease);
+}
+.cf-hero-preview .cf-mock-screen img { opacity: 1; }
+.cf-hero-preview .cf-mock-play {
+  background: rgba(26,18,47,.65); border: 1px solid rgba(225,210,255,.5);
+  backdrop-filter: blur(8px);
+}
+.cf-hero-preview .cf-mock-bubble {
+  background: rgba(24,19,40,.88); border-color: rgba(188,163,255,.25);
+}
+.hero-copy { animation: copy-in .6s var(--motion-ease) both; }
+@keyframes copy-in {
+  from { opacity: .7; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Content enters without hiding it while scripts load */
+.motion-enter {
+  animation: content-in .52s var(--motion-ease) var(--motion-delay, 0ms) both;
+}
+@keyframes content-in {
+  from { opacity: .72; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (max-width: 760px) {
+  .cf-hero-preview { min-height: 270px; padding: 14px; }
+  .hero-motion-art { width: 108%; left: -4%; }
+  .page-head::after { opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion-art, .cf-hero-preview .cf-mock-room { transform: none; translate: none; }
+  .hero-copy, .motion-enter { animation: none; }
+  .btn-primary, .anime-card { transition: none; }
+}

@@ -1,0 +1,59 @@
+{% extends 'admin/layout.html' %}
+{% block admin_title %}{{ t('admin.nav_users') }}{% endblock %}
+{% block admin_sub %}{{ t('admin.users_hint') }}{% endblock %}
+
+{% block admin_content %}
+<form class="filter-bar glass" method="get" action="{{ url_for('admin.users') }}" role="search">
+  <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{{ t('admin.search') }}" aria-label="{{ t('admin.search') }}">
+  <button class="btn btn-primary" type="submit">{{ t('btn.search') }}</button>
+</form>
+
+<div class="card glass table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ t('admin.col_user') }}</th>
+        <th>{{ t('admin.col_email') }}</th>
+        <th>{{ t('admin.col_role') }}</th>
+        <th>{{ t('admin.col_status') }}</th>
+        <th>{{ t('admin.col_joined') }}</th>
+        <th>{{ t('admin.col_actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div class="user-cell">
+            <img class="avatar avatar-sm" src="{{ u.avatar_src }}" alt="">
+            <span>{{ u.name }}<small class="muted block">@{{ u.username }}</small></span>
+          </div>
+        </td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge {{ 'badge-ok' if u.is_admin }}">{{ t('dash.role_admin') if u.is_admin else t('dash.role_user') }}</span></td>
+        <td><span class="badge {{ 'badge-bad' if u.is_banned else 'badge-ok' }}">{{ t('admin.status_banned') if u.is_banned else t('admin.status_active') }}</span></td>
+        <td>{{ u.created_at|datefmt('%Y-%m-%d') }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <div class="table-actions">
+            <form method="post" action="{{ url_for('admin.toggle_ban', user_id=u.id) }}" data-confirm="{{ t('admin.confirm_ban') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn {{ 'btn-ghost' if u.is_banned else 'btn-danger' }} btn-xs" type="submit">{{ t('admin.unban') if u.is_banned else t('admin.ban') }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.toggle_role', user_id=u.id) }}" data-confirm="{{ t('admin.confirm_role') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-xs" type="submit">{{ t('admin.remove_admin') if u.is_admin else t('admin.make_admin') }}</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="muted small">{{ t('admin.self_note') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">{{ t('admin.no_items') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

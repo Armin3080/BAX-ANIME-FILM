@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block body_class %}page-room{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}?v=aniflow">{% endblock %}
+
+{% block content %}
+<section class="room-page" data-room-code="{{ room.code }}">
+
+  <header class="room-topbar glass" role="banner">
+    <div class="rt-brand">
+      <a class="brand rt-logo" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="32" height="32">
+        <span class="brand-name">{{ site.site_name if site.site_name not in ('BOZFILM', 'BAXFILM') else t('brand.name') }}</span>
+      </a>
+      <div class="rt-meta">
+        <span class="chip mono rt-code" title="{{ room.code }}"><span class="chip-key">{{ t('room.code') }}</span><strong>{{ room.code }}</strong></span>
+        {% if room.is_private %}<span class="chip chip-soft"><svg class="ic"><use href="#i-lock"/></svg>{{ t('rooms.private') }}</span>{% endif %}
+        <span class="chip chip-soft" id="roomEpChip" {% if not room.video_title %}hidden{% endif %}>{{ room.video_title or '' }}</span>
+      </div>
+    </div>
+    <div class="room-actions" role="toolbar" aria-label="{{ t('room.settings') }}">
+      <button class="btn btn-primary btn-sm" type="button" data-invite-copy data-copy="{{ invite_url }}" data-copy-done="{{ t('js.room.copied') }}" data-copy-fail="{{ t('js.common.copy_failed') }}">
+        <svg class="ic"><use href="#i-copy"/></svg><span>{{ t('room.copy_invite') }}</span>
+      </button>
+      {% if is_controller %}
+        <button class="btn btn-ghost btn-sm" type="button" data-modal-open="modal-invite"><svg class="ic"><use href="#i-users"/></svg><span>{{ t('room.invite') }}</span></button>
+      {% endif %}
+      {% if is_owner %}
+        <button class="btn btn-ghost btn-sm" type="button" data-modal-open="modal-settings"><svg class="ic"><use href="#i-settings"/></svg><span>{{ t('room.settings') }}</span></button>
+        <form method="post" action="{{ url_for('rooms.close', code=room.code) }}" data-confirm="{{ t('room.close_confirm') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm" type="submit">{{ t('room.close') }}</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('rooms.leave', code=room.code) }}" data-confirm="{{ t('room.leave_confirm') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost btn-sm" type="submit"><svg class="ic"><use href="#i-exit"/></svg><span>{{ t('room.leave') }}</span></button>
+      </form>
+    </div>
+  </header>
+
+  <div class="room-grid" role="main">
+    <!-- side panel: start edge (right in RTL) -->
+    <aside class="room-side glass" id="roomSide">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" type="button" role="tab" data-tab="chat" aria-selected="true"><svg class="ic"><use href="#i-chat"/></svg>{{ t('room.chat') }}</button>
+        <button class="tab" type="button" role="tab" data-tab="people" aria-selected="false"><svg class="ic"><use href="#i-users"/></svg>{{ t('room.people') }} <span class="tab-count" id="peopleCount">0</span></button>
+        <button class="tab" type="button" role="tab" data-tab="voice" aria-selected="false"><svg class="ic"><use href="#i-mic"/></svg>{{ t('room.voice') }} <span class="dot" id="voiceDot" aria-hidden="true"></span></button>
+      </div>
+
+      <section class="tab-panel is-active" data-panel="chat">
+        {% if room.description %}<div class="pinned-note"><svg class="ic"><use href="#i-sparkle"/></svg><span>{{ room.description }}</span></div>{% endif %}
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+        <div class="chat-pop emoji-pop glass" id="emojiPanel" hidden></div>
+
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <button class="icon-btn chat-tool" id="btnEmoji" type="button" aria-label="{{ t('js.chat.emoji') }}" title="{{ t('js.chat.emoji') }}"><svg class="ic"><use href="#i-emoji"/></svg></button>
+          <input id="chatInput" class="input" maxlength="500" placeholder="{{ t('room.chat_placeholder') }}" aria-label="{{ t('room.chat_placeholder') }}">
+          <button class="send-btn" type="submit" aria-label="{{ t('room.chat_send') }}"><svg class="ic"><use href="#i-send"/></svg></button>
+        </form>
+        <p class="chat-counter" id="chatCounter">0/500</p>
+      </section>
+
+      <section class="tab-panel" data-panel="people">
+        <ul class="people" id="participantList"></ul>
+      </section>
+
+      <section class="tab-panel" data-panel="voice" id="voicePanel">
+        <div class="voice-head">
+          <div class="voice-state" id="voiceState" data-state="idle">{{ t('js.voice.idle') }}</div>
+          <canvas id="voiceCanvas" class="voice-canvas" width="320" height="64" aria-hidden="true"></canvas>
+        </div>
+        <div class="voice-controls">
+          <button class="btn btn-primary btn-sm" type="button" id="btnVoiceJoin">{{ t('room.join_voice') }}</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btnMic" hidden>{{ t('room.mute_mic') }}</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btnDeafen" hidden>{{ t('room.deafen') }}</button>
+          <button class="btn btn-danger btn-sm" type="button" id="btnVoiceLeave" hidden>{{ t('room.leave_voice') }}</button>
+        </div>
+        <p class="small muted">{{ t('room.voice_help') }}</p>
+        <p class="small muted">{{ t('room.voice_secure_note') }}</p>
+        <ul class="voice-list" id="voiceList">
+          <li class="muted small">{{ t('room.voice_empty') }}</li>
+        </ul>
+        <div id="voiceAudio" class="sr-only" aria-hidden="true"></div>
+      </section>
+    </aside>
+
+    <!-- main column: end edge (left in RTL) -->
+    <div class="room-main">
+      <div class="room-info glass">
+        <div class="room-thumb" aria-hidden="true"><svg class="ic"><use href="#i-clapper"/></svg></div>
+        <div class="room-info-body">
+          <div class="room-title"><h1>{{ room.name }}</h1></div>
+          <div class="room-meta">
+            <span class="chip conn" id="connState" data-state="connecting">{{ t('js.voice.connecting') }}</span>
+            <span class="chip chip-live" id="roomCount">0</span>
+            <span class="chip"><svg class="ic"><use href="#i-sparkle"/></svg>{{ room.owner.name }} · {{ t('role.owner') }}</span>
+            {% if room.has_password %}<span class="chip"><svg class="ic"><use href="#i-lock"/></svg>{{ t('rooms.locked') }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <p class="room-source small" id="roomSource"{% if not room.video_url %} hidden{% endif %}>
+        <span>{{ t('room.source_now') }}</span>
+        <strong id="roomSourceName" dir="auto">{{ room.video_title or room.video_url or '' }}</strong>
+      </p>
+
+      <div class="player glass" id="player" data-controller="{{ 'true' if is_controller else 'false' }}">
+        <div class="reaction-layer" id="reactionLayer" aria-hidden="true"></div>
+        <video id="bozVideo" class="player-video" playsinline preload="metadata" data-initial-src="{{ room.video_url or '' }}" data-initial-sub="{{ room.subtitle_url or '' }}">
+          <track id="bozTrack" kind="subtitles" srclang="und" label="{{ t('room.subtitles') }}" {% if room.subtitle_url %}src="{{ room.subtitle_url }}" default{% endif %}>
+        </video>
+
+        <div class="player-empty" id="playerEmpty" {% if room.video_url %}hidden{% endif %}>
+          <svg class="empty-art" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(167,139,250,.35)" stroke-dasharray="6 8"/>
+            <path d="M48 40v40l34-20z" fill="rgba(167,139,250,.8)"/>
+          </svg>
+          <p>{{ t('room.no_source') }}</p>
+        </div>
+        <div class="player-loading" id="playerLoading" hidden><span class="spinner" aria-hidden="true"></span><span class="small">{{ t('js.video.waiting') }}</span></div>
+        <div class="player-banner" id="playerBanner" role="alert" hidden></div>
+        <button class="player-bigplay" id="bigPlay" type="button" hidden aria-label="{{ t('room.play') }}"><svg class="ic"><use href="#i-play"/></svg></button>
+
+        <!-- Custom subtitle overlay (Chosfil-style bottom placement) -->
+        <div class="sub-overlay" id="subOverlay" aria-live="polite" hidden></div>
+
+        <div class="sub-panel glass" id="subPanel" hidden>
+          <h4>{{ t('room.sub_settings') }}</h4>
+          <label class="sub-row sub-row-toggle">
+            <span>{{ t('room.subtitles') }}</span>
+            <button type="button" class="sub-toggle" id="subToggle" aria-pressed="false" {% if not room.subtitle_url %}disabled{% endif %}>
+              <span class="sub-toggle-knob" aria-hidden="true"></span>
+              <span class="sub-toggle-label" id="subToggleLabel">{{ t('room.subtitles_off') }}</span>
+            </button>
+          </label>
+          <label class="sub-row"><span>{{ t('room.sub_size') }}</span><input type="range" id="subSize" min="14" max="42" value="20"></label>
+          <label class="sub-row"><span>{{ t('room.sub_color') }}</span><input type="color" id="subColor" value="#ffffff"></label>
+          <label class="sub-row"><span>{{ t('room.sub_bg') }}</span><input type="range" id="subBg" min="0" max="90" value="55"></label>
+          <label class="sub-row">
+            <span>{{ t('room.sub_position') }}</span>
+            <select class="select-sm" id="subPos">
+              <option value="bottom" selected>{{ t('room.sub_pos_bottom') }}</option>
+              <option value="mid">{{ t('room.sub_pos_mid') }}</option>
+              <option value="top">{{ t('room.sub_pos_top') }}</option>
+            </select>
+          </label>
+          <div class="sub-sync-box">
+            <div class="sub-sync-head">{{ t('room.sub_sync_title') }}</div>
+            <div class="sub-sync-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncMinus1">−1 {{ t('room.sub_sec') }}</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncMinus05">−0.5</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncMinus01">−0.1</button>
+              <span class="sub-sync-val" id="subSyncVal">0 {{ t('room.sub_sec') }}</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncPlus01">+0.1</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncPlus05">+0.5</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncPlus1">+1 {{ t('room.sub_sec') }}</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="subSyncReset">{{ t('room.sub_sync_reset') }}</button>
+            </div>
+            <p class="muted small">{{ t('room.sub_sync_hint') }}</p>
+          </div>
+          <p class="muted small" id="subNoneHint" {% if room.subtitle_url %}hidden{% endif %}>{{ t('room.sub_none_hint') }}</p>
+        </div>
+
+        
+      </div>
+
+      <div class="player-controls">
+          <input class="seek" id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="{{ t('room.pause') }}" {% if not is_controller %}disabled{% endif %}>
+          <div class="ctrl-row">
+            <button class="ctrl ctrl-play" id="btnPlay" type="button" title="{{ t('room.play') }}" aria-label="{{ t('room.play') }}" {% if not is_controller %}disabled{% endif %}><svg class="ic"><use href="#i-play"/></svg></button>
+            <button class="ctrl" id="btnBack" type="button" title="{{ t('room.seek_back') }}" aria-label="{{ t('room.seek_back') }}" {% if not is_controller %}disabled{% endif %}><svg class="ic"><use href="#i-back10"/></svg></button>
+            <button class="ctrl" id="btnFwd" type="button" title="{{ t('room.seek_fwd') }}" aria-label="{{ t('room.seek_fwd') }}" {% if not is_controller %}disabled{% endif %}><svg class="ic"><use href="#i-fwd10"/></svg></button>
+            <span class="time"><span id="timeCur">0:00</span> / <span id="timeDur">0:00</span></span>
+            <span class="ctrl-spacer"></span>
+            <div class="player-ep-nav" id="epNav" {% if not is_controller %}hidden{% endif %}>
+              <button class="ctrl" id="btnPrevEp" type="button" title="{{ t('room.prev_episode') }}" aria-label="{{ t('room.prev_episode') }}" {% if not is_controller %}disabled{% endif %}>‹</button>
+              <button class="ctrl" id="btnNextEp" type="button" title="{{ t('room.next_episode') }}" aria-label="{{ t('room.next_episode') }}" {% if not is_controller %}disabled{% endif %}>›</button>
+            </div>
+            <button class="ctrl ctrl-aa" id="btnSubStyle" type="button" title="{{ t('room.sub_settings') }}" aria-label="{{ t('room.sub_settings') }}" aria-expanded="false">Aa</button>
+            <select class="select-sm" id="subs" hidden aria-hidden="true" tabindex="-1">
+              <option value="off">{{ t('room.subtitles_off') }}</option>
+              <option value="on" {% if not room.subtitle_url %}disabled{% endif %}>{{ t('room.subtitles_on') }}</option>
+            </select>
+            <select class="select-sm" id="rate" aria-label="{{ t('room.speed') }}" {% if not is_controller %}disabled{% endif %}>
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button class="ctrl" id="btnMute" type="button" aria-label="{{ t('room.mute') }}"><svg class="ic"><use href="#i-volume"/></svg></button>
+            <input class="volume" id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="{{ t('room.volume') }}">
+            <button class="ctrl" id="btnFull" type="button" aria-label="{{ t('room.fullscreen') }}"><svg class="ic"><use href="#i-fullscreen"/></svg></button>
+          </div>
+        </div>
+
+      <div class="room-caption glass">
+        <h2>{{ room.video_title or room.name }}</h2>
+        <p class="small muted hint" id="controlHint">{% if is_controller %}{{ t('room.controls_host') }}{% else %}{{ t('room.guest_hint') }}{% endif %}</p>
+      </div>
+    </div>
+  </div>
+
+  {% if is_controller %}
+  <div class="modal" id="modal-invite" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="modal-dialog room-dialog glass">
+      <header class="modal-head">
+        <h2 id="inviteTitle">{{ t('room.invite_title') }}</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="{{ t('btn.close') }}"><svg class="ic"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="copy-row">
+        <p class="muted invite-hint">{{ t('js.room.invite_hint') }}</p>
+        <input class="input mono" id="inviteUrl" readonly value="{{ invite_url }}">
+        <button class="btn btn-primary btn-sm" type="button" data-invite-copy data-copy="{{ invite_url }}" data-copy-done="{{ t('js.room.copied') }}" data-copy-fail="{{ t('js.common.copy_failed') }}">{{ t('room.copy_invite') }}</button>
+      </div>
+      <form method="post" action="{{ url_for('rooms.invite_user', code=room.code) }}" class="form-stack" data-ajax>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">
+          <span class="field-label">{{ t('room.invite_username') }}</span>
+          <input class="input" name="username" required maxlength="30" autocomplete="off">
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">{{ t('room.invite_send') }}</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if is_owner %}
+  <div class="modal" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-dialog room-dialog room-settings glass">
+      <header class="modal-head ms-sticky-head">
+        <h2 id="settingsTitle">{{ t('room.settings_title') }}</h2>
+        <button class="icon-btn ms-close" type="button" data-modal-close aria-label="{{ t('btn.close') }}"><svg class="ic"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="ms-tabs ms-sticky-tabs" role="tablist">
+        <button class="ms-tab is-active" type="button" data-ms-tab="info">{{ t('js.ep.tab_info') }}</button>
+        <button class="ms-tab" type="button" data-ms-tab="episodes"><svg class="ic"><use href="#i-tv"/></svg>{{ t('js.ep.tab_episodes') }}</button>
+      </div>
+      <div class="ms-scroll">
+<div class="ms-panel is-active" data-ms-panel="info">
+        <form method="post" action="{{ url_for('rooms.update_settings', code=room.code) }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="field">
+            <span class="field-label">{{ t('room.name') }}</span>
+            <input class="input" name="name" maxlength="120" required value="{{ room.name }}">
+          </label>
+          <label class="field">
+            <span class="field-label">{{ t('room.description') }}</span>
+            <textarea class="input" name="description" rows="2" maxlength="500">{{ room.description or '' }}</textarea>
+          </label>
+          <label class="check"><input type="checkbox" name="is_private" value="1" {% if room.is_private %}checked{% endif %}><span>{{ t('room.private_toggle') }}</span></label>
+          <label class="field">
+            <span class="field-label">{{ t('room.password_new') }}</span>
+            <input class="input" type="password" name="password" maxlength="64" autocomplete="new-password">
+          </label>
+          <label class="check"><input type="checkbox" name="clear_password" value="1"><span>{{ t('room.clear_password') }}</span></label>
+          <button class="btn btn-primary btn-block" type="submit">{{ t('room.settings_save') }}</button>
+        </form>
+        <form method="post" action="{{ url_for('rooms.reset_invite', code=room.code) }}" class="form-stack" data-ajax>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-sm" type="submit">{{ t('room.reset_invite') }}</button>
+        </form>
+      </div>
+
+      <div class="ms-panel" data-ms-panel="episodes">
+        <div id="episodeManager" class="ep-mount"></div>
+        <div class="ms-footer">
+          <button class="btn btn-primary btn-block ep-save" id="saveEpisodes" type="button"><svg class="ic"><use href="#i-check"/></svg>{{ t('js.ep.save') }}</button>
+        </div>
+      </div>
+      </div><!-- /.ms-scroll -->
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>window.BOZ_ROOM = {{ room_cfg|tojson }};</script>
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/vendor/hls.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/video.js') }}?v=aniflow" defer></script>
+<script src="{{ url_for('static', filename='js/voice.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/episodes.js') }}?v=aniflow" defer></script>
+<script src="{{ url_for('static', filename='js/room.js') }}?v=invite-origin" defer></script>
+{% endblock %}

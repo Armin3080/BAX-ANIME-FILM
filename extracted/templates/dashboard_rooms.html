@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('dashrooms.title') }}{% endblock %}
+{% block body_class %}page-room-management{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-rooms.css') }}">{% endblock %}
+{% block content %}
+<section class="container manage-rooms">
+  <header class="manage-head">
+    <div>
+      <a class="link-more" href="{{ url_for('dashboard.dashboard') }}">{{ t('nav.dashboard') }}</a>
+      <h1><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>{{ t('dashrooms.title') }}</h1>
+      <p class="muted">{{ t('dashrooms.subtitle') }}</p>
+    </div>
+    <span class="manage-user">{{ t('dashrooms.user') }} <bdi>@{{ current_user.username }}</bdi></span>
+  </header>
+  <div class="manage-toolbar">
+    <a class="btn btn-primary" href="{{ url_for('rooms.wizard_page') }}">＋ {{ t('dash.create_room') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.personal_room') }}"><svg class="ic"><use href="#i-upload"/></svg>{{ t('dashrooms.personal') }}</a>
+    <span class="manage-count">{{ t('dashrooms.active_files') }} <strong>{{ personal_count }}</strong></span>
+  </div>
+  <div class="manage-cards">
+    {% for room in rooms %}
+    <article class="manage-card">
+      <div class="manage-card-top">
+        <span class="manage-code" dir="ltr">{{ room.code }}</span>
+        <span class="manage-status {{ 'is-open' if room.is_open else '' }}">{{ t('dashrooms.open') if room.is_open else t('dashrooms.closed') }}</span>
+      </div>
+      <h2>{{ room.name }}</h2>
+      {% if room.video_title %}<p class="manage-video">{{ room.video_title }}</p>{% endif %}
+      <div class="manage-meta">
+        <span><svg class="ic"><use href="#i-users"/></svg>{{ counts.get(room.id, 0) }}/{{ room.max_participants }} {{ t('dashrooms.members') }}</span>
+        <span><svg class="ic"><use href="{{ '#i-lock' if room.is_private else '#i-globe' }}"/></svg>{{ t('rooms.private') if room.is_private else t('rooms.public') }}</span>
+        <span><svg class="ic"><use href="#i-calendar"/></svg>{{ room.created_at|datefmt('%Y/%m/%d') }}</span>
+      </div>
+      <div class="manage-actions">
+        {% if room.is_open %}<a class="btn btn-primary" href="{{ url_for('rooms.room', code=room.code) }}"><svg class="ic"><use href="#i-play"/></svg>{{ t('rooms.enter_room') }}</a>{% endif %}
+        <a class="btn btn-ghost" href="{{ url_for('dashboard.edit_room', code=room.code) }}">{{ t('dashrooms.edit') }}</a>
+        <form method="post" action="{{ url_for('dashboard.toggle_room', code=room.code) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost" type="submit">{{ t('dashrooms.pause') if room.is_open else t('dashrooms.reopen') }}</button>
+        </form>
+        <form method="post" action="{{ url_for('dashboard.delete_room', code=room.code) }}" data-confirm="{{ t('admin.confirm_delete_room') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger" type="submit">{{ t('dashrooms.delete') }}</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <p class="manage-empty">{{ t('dashrooms.empty') }}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

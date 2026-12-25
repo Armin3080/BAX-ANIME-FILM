@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('history.title') }}{% endblock %}
+{% block body_class %}page-history{% endblock %}
+
+{% block content %}
+<section class="container dash">
+  <header class="page-head page-head-row">
+    <div>
+      <h1>{{ t('history.title') }}</h1>
+      <p class="muted">{{ t('history.subtitle') }}</p>
+    </div>
+    {% if items %}
+    <form method="post" action="{{ url_for('dashboard.clear_history') }}" data-confirm="{{ t('history.confirm_clear') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger btn-sm" type="submit">{{ t('history.clear') }}</button>
+    </form>
+    {% endif %}
+  </header>
+
+  {% if items %}
+  <div class="card glass table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ t('history.when') }}</th>
+          <th>{{ t('form.title') }}</th>
+          <th>{{ t('history.source') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in items %}
+          <tr>
+            <td>{{ h.watched_at|datefmt }}</td>
+            <td>{{ h.title }}</td>
+            <td>
+              {% if h.room_code in open_rooms %}
+                <a class="btn btn-ghost btn-xs" href="{{ url_for('rooms.room', code=h.room_code) }}">{{ t('history.open') }}</a>
+              {% else %}
+                <span class="chip">{{ t('history.closed') }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="card glass empty"><p class="muted">{{ t('history.empty') }}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

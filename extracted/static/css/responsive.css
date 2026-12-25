@@ -1,0 +1,47 @@
+/* Shared small-screen and touch layouts. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video, iframe { max-width: 100%; }
+.container, .card, .dash-grid > *, .room-grid > *, .watch-grid > *, .form-grid > * { min-width: 0; }
+.notif-panel { max-width: min(440px, calc(100vw - 24px)); }
+.notif-panel-head { gap: 8px; flex-wrap: wrap; }
+.notif-action { color: var(--accent-hi); background: transparent; border: 0; font: inherit; font-size: .82rem; cursor: pointer; padding: 6px; }
+.notif-action:disabled { opacity: .45; cursor: default; }
+.notif-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 13px; }
+.notif-tabs button, .notif-tabs a { flex: 1; text-align: center; border: 0; border-radius: 9px; padding: 9px 5px; color: var(--muted); background: transparent; font: inherit; font-size: .85rem; text-decoration: none; cursor: pointer; }
+.notif-tabs [aria-pressed="true"], .notif-tabs [aria-current="page"] { color: var(--accent-hi); background: var(--accent-soft); }
+.notif-results { min-height: 150px; }
+.notif-results .notif-mini { max-height: min(46vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
+.notif-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 150px; padding: 16px; text-align: center; color: var(--muted); }
+.notif-empty .ic { width: 36px; height: 36px; opacity: .65; }
+.notif-empty p { margin: 0; font-size: .85rem; }
+@supports (padding: env(safe-area-inset-bottom)) {
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .footer { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (max-width: 900px) {
+  .room-page .room-grid, [dir="ltr"] .room-page .room-grid { grid-template-columns: minmax(0, 1fr); }
+  .room-page .room-main, .room-page .room-side, [dir="ltr"] .room-page .room-main, [dir="ltr"] .room-page .room-side { grid-column: 1; grid-row: auto; }
+  .room-page .room-main { order: 1; }
+  .room-page .room-side { order: 2; position: static; height: min(65vh, 540px); min-height: 320px; }
+  .modal-card, .room-dialog, #modal-settings .room-settings { max-height: 88vh; max-height: 88dvh; }
+}
+@media (max-width: 720px) {
+  .topbar-inner { width: calc(100% - 16px); }
+  .nav-tools { max-width: 100%; }
+  .room-page .room-topbar, .room-page .room-actions { flex-wrap: wrap; }
+  .room-page .room-actions { gap: 6px; }
+  .room-page .chat-form { padding-inline: 8px; gap: 5px; }
+  .notif-panel { position: fixed; top: max(68px, env(safe-area-inset-top)); inset-inline: 12px; width: auto; max-width: none; max-height: 80vh; max-height: 80dvh; overflow-y: auto; }
+  .table-wrap, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-shell { min-width: 0; }
+}
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+  .btn, .nav-toggle, .bell, .notif-tabs button, .notif-tabs a { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .topbar-inner { gap: 5px; }
+  .nav-tools { gap: 4px; }
+  .brand-name { font-size: .9rem; }
+  .room-page .ctrl-row { gap: 3px; }
+}

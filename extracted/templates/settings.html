@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as ui with context %}
+{% block title %}{{ t('settings.title') }}{% endblock %}
+{% block body_class %}page-settings{% endblock %}
+
+{% block content %}
+<section class="container dash">
+  <header class="page-head">
+    <h1>{{ t('settings.title') }}</h1>
+    <p class="muted">{{ t('settings.subtitle') }}</p>
+  </header>
+  <div class="settings-grid">
+    <form method="post" class="card glass form-stack">
+      <input type="hidden" name="action" value="account">
+      {{ account_form.hidden_tag() }}
+      <h2>{{ t('settings.account_title') }}</h2>
+      {{ ui.field(account_form.email) }}
+      {{ ui.field(account_form.language) }}
+      <p class="small muted">{{ t('settings.language_hint') }}</p>
+      <button class="btn btn-primary" type="submit">{{ t('settings.save') }}</button>
+    </form>
+
+    <form method="post" class="card glass form-stack">
+      <input type="hidden" name="action" value="password">
+      {{ password_form.hidden_tag() }}
+      <h2>{{ t('settings.password_title') }}</h2>
+      <p class="small muted">{{ t('settings.password_sub') }}</p>
+      {{ ui.field(password_form.current_password) }}
+      {{ ui.field(password_form.new_password, hint='auth.password_hint') }}
+      {{ ui.field(password_form.confirm_password) }}
+      <button class="btn btn-primary" type="submit">{{ t('settings.update_password') }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}ANIMEVERSE{% endblock %}
+{% block body_class %}page-animeverse{% endblock %}
+{% block main_class %}av-page{% endblock %}
+{% block content %}
+<section class="av-hero" style="--av-hero: url('{{ url_for('static', filename='images/animeverse-hero.svg') }}')">
+  <div class="av-hero-inner">
+    <div class="av-logo" role="img" aria-label="ANIMEVERSE">
+      <img src="{{ url_for('static', filename='images/animeverse-logo.svg') }}" alt="" width="64" height="64">
+      <span class="av-logo-text"><span class="av-logo-a">ANIME</span><span class="av-logo-b">VERSE</span></span>
+    </div>
+    <h1>{{ t('av.title') }}</h1>
+    <p class="av-lead">
+      {{ t('av.intro') }}
+    </p>
+    <p class="av-sub">{{ t('av.intro2') }}</p>
+    <div class="av-actions">
+      <a class="av-download" href="{{ apk_url }}" target="_blank" rel="noopener noreferrer">
+        <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> {{ t('av.download') }}
+      </a>
+      <a class="av-ghost" href="{{ github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <ul class="av-badges">
+      <li>{{ t('av.badge_lang') }}</li>
+      <li>{{ t('av.badge_theme') }}</li>
+      <li>{{ t('av.badge_offline') }}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="av-section container" aria-labelledby="av-features-title">
+  <h2 id="av-features-title" class="av-title">{{ t('av.features') }}</h2>
+  <div class="av-grid">
+    {% for icon, name, text in [
+      ('i-compass', t('av.f1_name'), t('av.f1_text')),
+      ('i-clapper', t('av.f2_name'), t('av.f2_text')),
+      ('i-search', t('av.f3_name'), t('av.f3_text')),
+      ('i-book', t('av.f4_name'), t('av.f4_text')),
+      ('i-sparkle', t('av.f5_name'), t('av.f5_text')),
+      ('i-calendar', t('av.f6_name'), t('av.f6_text')),
+      ('i-chart', t('av.f7_name'), t('av.f7_text')),
+      ('i-wifi-off', t('av.f8_name'), t('av.f8_text')),
+      ('i-globe', t('av.f9_name'), t('av.f9_text')),
+      ('i-palette', t('av.f10_name'), t('av.f10_text')),
+    ] %}
+    <article class="av-card">
+      <span class="av-card-icon" aria-hidden="true"><svg class="ic"><use href="#{{ icon }}"/></svg></span>
+      <h3>{{ name }}</h3>
+      <p>{{ text }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="av-section container">
+  <div class="av-panel glass">
+    <h2 class="av-title">{{ t('av.about_title') }}</h2>
+    <p>{{ t('av.about1') }}</p>
+    <p class="av-note">{{ t('av.about2') }}</p>
+  </div>
+</section>
+
+<section class="av-section container">
+  <div class="av-dev glass">
+    <p class="av-eyebrow">{{ t('av.dev_eyebrow') }}</p>
+    <p>{{ t('av.dev1') }}</p>
+    <p class="av-dev-links">
+      <span>{{ t('av.dev_links') }}</span>
+      <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer">GitHub: Armin3080</a>
+    </p>
+    <p class="av-tagline"><strong>{{ t('av.tagline1') }}</strong><br>{{ t('av.tagline2') }}</p>
+  </div>
+</section>
+{% endblock %}
