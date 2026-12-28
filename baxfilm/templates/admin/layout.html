@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{% block admin_page_title %}{{ t('admin.title') }}{% endblock %}{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+
+{% block content %}
+<section class="container admin-shell">
+  <aside class="admin-nav glass">
+    <p class="eyebrow">{{ t('nav.admin') }}</p>
+    <a href="{{ url_for('admin.index') }}" class="{{ 'is-active' if request.endpoint == 'admin.index' }}">{{ t('admin.nav_dashboard') }}</a>
+    <a href="{{ url_for('admin.users') }}" class="{{ 'is-active' if request.endpoint == 'admin.users' }}">{{ t('admin.nav_users') }}</a>
+    <a href="{{ url_for('admin.rooms') }}" class="{{ 'is-active' if request.endpoint == 'admin.rooms' }}">{{ t('admin.nav_rooms') }}</a>
+    <a href="{{ url_for('admin.messages') }}" class="{{ 'is-active' if request.endpoint == 'admin.messages' }}">{{ t('admin.nav_messages') }}</a>
+    <a href="{{ url_for('admin.settings') }}" class="{{ 'is-active' if request.endpoint == 'admin.settings' }}">{{ t('admin.nav_settings') }}</a>
+    <a href="{{ url_for('dashboard.dashboard') }}" class="muted">‹ {{ t('nav.dashboard') }}</a>
+  </aside>
+  <div class="admin-main">
+    <header class="page-head">
+      <h1>{% block admin_title %}{{ t('admin.title') }}{% endblock %}</h1>
+      <p class="muted">{% block admin_sub %}{{ t('admin.subtitle') }}{% endblock %}</p>
+    </header>
+    {% block admin_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

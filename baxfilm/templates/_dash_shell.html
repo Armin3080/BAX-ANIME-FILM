@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set ep = request.endpoint %}
+<div class="dash-shell">
+  <aside class="dash-sidebar glass" aria-label="{{ t('dash.nav_label') }}">
+    <a class="dash-user" href="{{ url_for('dashboard.profile') }}">
+      <img class="avatar" src="{{ current_user.avatar_src }}" alt="">
+      <span class="dash-user-text">
+        <strong>{{ current_user.name }}</strong>
+        <span class="muted small" dir="ltr">@{{ current_user.username }}</span>
+      </span>
+    </a>
+    <nav class="dash-nav" aria-label="{{ t('dash.nav_label') }}">
+      <a class="dash-link{{ ' is-active' if ep == 'dashboard.dashboard' }}" href="{{ url_for('dashboard.dashboard') }}"{{ ' aria-current="page"' if ep == 'dashboard.dashboard' }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span>{{ t('nav.dashboard') }}</span>
+      </a>
+      <a class="dash-link{{ ' is-active' if ep in ('dashboard.room_management', 'dashboard.edit_room', 'dashboard.personal_room') }}" href="{{ url_for('dashboard.room_management') }}"{{ ' aria-current="page"' if ep in ('dashboard.room_management', 'dashboard.edit_room', 'dashboard.personal_room') }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg><span>{{ t('dashrooms.title') }}</span>
+      </a>
+      <a class="dash-link{{ ' is-active' if ep == 'dashboard.history' }}" href="{{ url_for('dashboard.history') }}"{{ ' aria-current="page"' if ep == 'dashboard.history' }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>{{ t('history.title') }}</span>
+      </a>
+      <a class="dash-link{{ ' is-active' if ep == 'dashboard.notifications' }}" href="{{ url_for('dashboard.notifications') }}"{{ ' aria-current="page"' if ep == 'dashboard.notifications' }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>{{ t('nav.notifications') }}</span>
+        {% if unread_count %}<span class="dash-badge" aria-label="{{ unread_count }}">{{ unread_count }}</span>{% endif %}
+      </a>
+      <a class="dash-link{{ ' is-active' if ep == 'dashboard.profile' }}" href="{{ url_for('dashboard.profile') }}"{{ ' aria-current="page"' if ep == 'dashboard.profile' }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>{{ t('nav.profile') }}</span>
+      </a>
+      <a class="dash-link{{ ' is-active' if ep == 'dashboard.settings' }}" href="{{ url_for('dashboard.settings') }}"{{ ' aria-current="page"' if ep == 'dashboard.settings' }}>
+        <svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>{{ t('nav.settings') }}</span>
+      </a>
+      {% if current_user.is_admin %}
+      <a class="dash-link dash-link-admin" href="{{ url_for('admin.index') }}">
+        <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>{{ t('dash.quick_admin') }}</span>
+      </a>
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="dash-main">
+    {% block dash_main %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

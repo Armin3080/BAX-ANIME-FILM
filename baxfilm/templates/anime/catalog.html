@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('js.anime.title') }}{% endblock %}
+{% block body_class %}page-anime{% endblock %}
+
+{% block content %}
+<section class="anime-page container">
+  <header class="anime-head">
+    <div class="anime-head-copy">
+      <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-popcorn"/></svg>{{ t('js.anime.brand') }}</p>
+      <h1>{{ t('js.anime.title') }}</h1>
+    </div>
+    <label class="anime-search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <span class="sr-only">{{ t('js.anime.search_placeholder') }}</span>
+      <input id="animeSearch" type="search" maxlength="100" autocomplete="off" placeholder="{{ t('js.anime.search_placeholder') }}">
+    </label>
+  </header>
+
+  <div class="anime-error" id="animeError" role="alert" hidden></div>
+
+  <section class="anime-results" id="animeResults" hidden>
+    <header class="section-head"><div><p class="eyebrow">{{ t('js.anime.brand') }}</p><h2>{{ t('js.anime.search_results') }}</h2></div></header>
+    <div class="anime-grid" id="animeResultGrid"></div>
+    <div class="anime-more"><button class="btn btn-ghost" id="animeMore" type="button" hidden>{{ t('js.anime.load_more') }}</button></div>
+  </section>
+
+  <div id="animeHome">
+    <section class="anime-hero" id="animeSpotlight" aria-live="polite">
+      <div class="skeleton skeleton-hero"></div>
+    </section>
+    <section class="anime-row">
+      <header class="section-head"><div><p class="eyebrow">{{ t('js.anime.brand') }}</p><h2>{{ t('js.anime.trending') }}</h2></div></header>
+      <div class="anime-track" id="rowTrending"><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div></div>
+    </section>
+    <section class="anime-row">
+      <header class="section-head"><div><p class="eyebrow">{{ t('js.anime.brand') }}</p><h2>{{ t('js.anime.popular') }}</h2></div></header>
+      <div class="anime-track" id="rowPopular"><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div></div>
+    </section>
+    <section class="anime-row">
+      <header class="section-head"><div><p class="eyebrow">{{ t('js.anime.brand') }}</p><h2>{{ t('js.anime.airing') }}</h2></div></header>
+      <div class="anime-track" id="rowAiring"><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div></div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/anime.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/rail.js') }}" defer></script>
+{% endblock %}

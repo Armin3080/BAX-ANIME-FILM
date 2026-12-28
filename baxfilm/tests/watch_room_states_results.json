@@ -1,0 +1,30 @@
+{
+ "initial_state": "connected",
+ "initial_banner_visible": false,
+ "after_disconnect_state": 0.02,
+ "disconnected_banner_visible": true,
+ "disconnected_banner_text": [
+  "اتصال به سرور قطع است. برای ورود دوباره، صفحه اتاق را بارگذاری کنید."
+ ],
+ "retry_link_present": true,
+ "reconnect_after_manual_state": 0.15,
+ "banner_hidden_after_reconnect": true,
+ "transport_drop_seen_state": 0.0,
+ "transport_drop_banner_visible": true,
+ "auto_reconnect_state": 0.82,
+ "failed_state_simulated": "failed",
+ "failed_banner_visible": true,
+ "failed_banner_text": [
+  "اتصال برقرار نشد. صفحه را دوباره بارگذاری کنید. اینترنت خود را بررسی کنید و دوباره تلاش کنید."
+ ],
+ "voice_state_after_join": "connected",
+ "mic_visible": true,
+ "mic_pressed_before": "false",
+ "mic_pressed_after_click": "true",
+ "mic_pressed_after_second_click": "false",
+ "deafen_pressed_after_click": "true",
+ "errors_session1": [],
+ "denied_voice_state": "error",
+ "denied_reason": "permission",
+ "errors_session2": []
+}

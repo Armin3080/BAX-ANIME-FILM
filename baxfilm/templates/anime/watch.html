@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}{{ (media.titles.display if media else '') or t('js.anime.title') }}{% endblock %}
+{% block body_class %}page-anime page-anime-watch{% endblock %}
+{% block content %}
+{% set title = media.titles.display if media else '' %}
+{% set fa = lang == 'fa' %}
+<section class="anime-page anime-watch container" id="watchRoot"
+         data-anilist-id="{{ anilist_id }}" data-title="{{ title }}" data-start-ep="{{ start_episode or '' }}"
+         data-episode-label="{{ t('admin.episode_label') }}"
+         data-invalid="{{ 'فایل زیرنویس خوانده نشد.' if fa else 'Could not read the subtitle file.' }}"
+         data-uploading="{{ 'در حال ذخیره زیرنویس…' if fa else 'Saving subtitle…' }}"
+         data-too-large="{{ 'حداکثر حجم فایل زیرنویس ۱ مگابایت است.' if fa else 'Subtitle files must be 1 MB or smaller.' }}"
+         data-deleted="{{ 'زیرنویس حذف شد.' if fa else 'Subtitle deleted.' }}"
+         data-confirm-delete="{{ 'این زیرنویس حذف شود؟' if fa else 'Delete this subtitle track?' }}"
+         data-loaded="{{ 'زیرنویس اضافه شد و هم‌اکنون نمایش داده می‌شود.' if fa else 'Subtitle track added and shown now.' }}"
+         data-track-off="{{ 'بدون زیرنویس' if fa else 'No subtitles' }}"
+         data-sync-on="{{ 'همگام با پلیر' if fa else 'Synced with player' }}"
+         data-sync-stale="{{ 'سیگنال زمان قدیمی است' if fa else 'Time signal stale' }}"
+         data-sync-wait="{{ 'منتظر زمان پلیر' if fa else 'Waiting for player time' }}"
+         data-loading="{{ t('js.anime.loading_stream') }}" data-error="{{ t('js.anime.stream_failed') }}">
+  <nav class="anime-crumbs">
+    <a href="{{ url_for('anime.catalog') }}">‹ {{ t('js.anime.back') }}</a>
+    {% if media %}<span>/</span><a href="{{ url_for('anime.detail', anilist_id=anilist_id) }}">{{ title }}</a>{% endif %}
+  </nav>
+  {% if error %}<div class="anime-error" role="alert">{{ t(error) }}</div>{% endif %}
+  <div class="watch-grid">
+    <div class="watch-main">
+      <div class="player-shell glass" id="animePlayer">
+        <div class="player-stage">
+          <iframe id="animeFrame" class="anime-frame" title="{{ title }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" hidden></iframe>
+          <div class="player-overlay" id="animeOverlay" hidden><span class="spinner" aria-hidden="true"></span><p id="animeOverlayText"></p></div>
+          <div class="player-error" id="animeErrorBox" role="alert" hidden><p id="animeErrorText"></p><button class="btn btn-primary btn-sm" id="animeRetry" type="button">{{ t('js.anime.retry') }}</button></div>
+          <div class="subtitle-overlay" id="subtitleOverlay" data-pos="bottom" hidden><div class="subtitle-track" id="subtitleTrack"></div></div>
+          <div class="sub-panel glass" id="subPanel" role="region" aria-label="{{ 'تنظیمات زیرنویس' if fa else 'Subtitle settings' }}" hidden>
+            <header class="sub-panel-head">
+              <strong>{{ 'تنظیمات زیرنویس' if fa else 'Subtitle settings' }}</strong>
+              <button class="btn btn-ghost btn-sm" id="subReset" type="button">{{ 'بازنشانی' if fa else 'Reset' }}</button>
+            </header>
+            <div class="sub-presets" role="group" aria-label="{{ 'پیش‌تنظیم‌ها' if fa else 'Presets' }}">
+              <button type="button" class="sub-chip" data-preset="default">{{ 'پیش‌فرض' if fa else 'Default' }}</button>
+              <button type="button" class="sub-chip" data-preset="compact">{{ 'فشرده' if fa else 'Compact' }}</button>
+              <button type="button" class="sub-chip" data-preset="large">{{ 'بزرگ' if fa else 'Large' }}</button>
+              <button type="button" class="sub-chip" data-preset="contrast">{{ 'کنتراست بالا' if fa else 'High contrast' }}</button>
+            </div>
+            <div class="sub-group">
+              <h3>{{ 'زیرنویس' if fa else 'Track' }}</h3>
+              <label class="sub-field"><span>{{ 'انتخاب زیرنویس' if fa else 'Active track' }}</span>
+                <select id="subTrackSel"><option value="">{{ 'بدون زیرنویس' if fa else 'No subtitles' }}</option></select></label>
+              <div class="sub-track-actions">
+                <button class="btn btn-ghost btn-sm" id="subUploadBtn" type="button">{{ t('js.anime.upload_subtitle') }}</button>
+                <button class="btn btn-ghost btn-sm" id="subReplaceBtn" type="button" disabled>{{ 'جایگزین' if fa else 'Replace' }}</button>
+                <button class="btn btn-ghost btn-sm sub-danger" id="subDeleteBtn" type="button" disabled>{{ 'حذف' if fa else 'Delete' }}</button>
+              </div>
+              <input type="file" id="subFileInput" accept=".vtt,.srt,.ass,.ssa,.sbv,.sub" hidden>
+              <input type="file" id="subReplaceInput" accept=".vtt,.srt,.ass,.ssa,.sbv,.sub" hidden>
+              <p class="muted small" id="subtitleStatus" role="status" hidden></p>
+            </div>
+            <div class="sub-group">
+              <h3>{{ 'نوشته' if fa else 'Text' }}</h3>
+              <label class="sub-field"><span>{{ 'قلم' if fa else 'Font' }}</span>
+                <select id="subFont">
+                  <option value="system">{{ 'سیستم' if fa else 'System' }}</option>
+                  <option value="serif">Serif</option>
+                  <option value="mono">Mono</option>
+                  <option value="humanist">Humanist</option>
+                </select></label>
+              <label class="sub-field"><span>{{ 'اندازه' if fa else 'Size' }} <em id="subSizeVal" dir="ltr"></em></span><input type="range" id="subSize" min="10" max="60" step="1"></label>
+              <label class="sub-field"><span>{{ 'ضخامت' if fa else 'Weight' }} <em id="subWeightVal" dir="ltr"></em></span><input type="range" id="subWeight" min="300" max="900" step="100"></label>
+              <label class="sub-field"><span>{{ 'رنگ متن' if fa else 'Text color' }}</span><input type="color" id="subColor"></label>
+              <label class="sub-field"><span>{{ 'رنگ پس‌زمینه' if fa else 'Background color' }}</span><input type="color" id="subBg"></label>
+              <label class="sub-field"><span>{{ 'کدورت پس‌زمینه' if fa else 'Background opacity' }} <em id="subBgOpacityVal" dir="ltr"></em></span><input type="range" id="subBgOpacity" min="0" max="100" step="1"></label>
+              <label class="sub-field"><span>{{ 'حاشیه' if fa else 'Outline' }}</span><input type="range" id="subOutline" min="0" max="2" step="1"></label>
+              <label class="sub-check"><input type="checkbox" id="subShadow"> <span>{{ 'سایه' if fa else 'Shadow' }}</span></label>
+              <label class="sub-field"><span>{{ 'فاصله داخلی' if fa else 'Padding' }} <em id="subPadVal" dir="ltr"></em></span><input type="range" id="subPad" min="0" max="24" step="1"></label>
+              <label class="sub-field"><span>{{ 'کدورت زیرنویس' if fa else 'Subtitle opacity' }} <em id="subOpacityVal" dir="ltr"></em></span><input type="range" id="subOpacity" min="20" max="100" step="1"></label>
+            </div>
+            <div class="sub-group">
+              <h3>{{ 'موقعیت و زمان' if fa else 'Position and timing' }}</h3>
+              <label class="sub-field"><span>{{ 'محل نمایش' if fa else 'Vertical placement' }}</span>
+                <select id="subPos">
+                  <option value="bottom">{{ 'پایین' if fa else 'Bottom' }}</option>
+                  <option value="middle">{{ 'وسط' if fa else 'Middle' }}</option>
+                  <option value="top">{{ 'بالا' if fa else 'Top' }}</option>
+                </select></label>
+              <label class="sub-field"><span>{{ 'جابه‌جایی افقی' if fa else 'Horizontal shift' }} <em id="subXVal" dir="ltr"></em></span><input type="range" id="subX" min="-40" max="40" step="1"></label>
+              <label class="sub-field"><span>{{ 'جابه‌جایی عمودی' if fa else 'Vertical shift' }} <em id="subYVal" dir="ltr"></em></span><input type="range" id="subY" min="-30" max="30" step="1"></label>
+              <label class="sub-field"><span>{{ 'تأخیر زیرنویس' if fa else 'Subtitle delay' }} <em id="subDelayVal" dir="ltr"></em></span><input type="range" id="subDelay" min="-10" max="10" step="0.1" dir="ltr"></label>
+              <small class="muted">{{ 'مقدار منفی زیرنویس را زودتر نشان می‌دهد.' if fa else 'Negative values show subtitles earlier.' }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="player-dock">
+          <div class="chrome-bar">
+            <div class="chrome-left">
+              <button class="chrome-btn" id="prevEp" type="button" title="{{ t('js.anime.prev') }}" aria-label="{{ t('js.anime.prev') }}">
+                <svg class="ic" aria-hidden="true"><path d="M7 5v14M19 5l-9 7 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="chrome-btn" id="nextEp" type="button" title="{{ t('js.anime.next') }}" aria-label="{{ t('js.anime.next') }}">
+                <svg class="ic" aria-hidden="true"><path d="M17 5v14M5 5l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="chrome-title" id="nowEpisode"></span>
+            </div>
+            <div class="chrome-right">
+              <span class="sync-badge" id="syncBadge" data-state="wait" role="status" aria-live="polite">{{ 'منتظر زمان پلیر' if fa else 'Waiting for player time' }}</span>
+              <button class="chrome-btn chrome-text" id="subSettingsBtn" type="button" aria-expanded="false" aria-controls="subPanel" title="{{ 'تنظیمات زیرنویس' if fa else 'Subtitle settings' }}" aria-label="{{ 'تنظیمات زیرنویس' if fa else 'Subtitle settings' }}">Aa</button>
+              <button class="chrome-btn" id="subFsBtn" type="button" title="{{ 'تمام‌صفحه' if fa else 'Fullscreen' }}" aria-label="{{ 'تمام‌صفحه' if fa else 'Fullscreen' }}">
+                <svg class="ic" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="watch-info glass">
+        <p class="eyebrow">{{ t('js.anime.now_playing') }}</p><h1>{{ title }}</h1>
+        <label class="tool-select">{{ t('js.anime.audio') }}
+          <select id="audioSel"><option value="english">{{ t('js.anime.audio_english') }}</option><option value="japanese">{{ t('js.anime.audio_japanese') }}</option></select>
+        </label>
+      </div>
+    </div>
+    <aside class="watch-side glass">
+      <h2>{{ t('js.anime.episodes') }}</h2><p class="muted small" id="epStatus" role="status">{{ t('js.anime.loading') }}</p>
+      <ol class="ep-list" id="epList"></ol>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/subtitle-parser.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/anime-watch.js') }}?v=aniflow-subs-2" defer></script>
+{% endblock %}

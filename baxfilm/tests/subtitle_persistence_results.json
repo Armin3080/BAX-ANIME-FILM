@@ -1,0 +1,28 @@
+{
+ "upload_option_present": true,
+ "server_rows_after_upload": 1,
+ "listed_after_reload": true,
+ "alpha_text_at_1_5": true,
+ "replace_same_id": true,
+ "replace_label": [
+  "beta"
+ ],
+ "beta_text_after_replace": true,
+ "invalid_rejected_count_unchanged": true,
+ "invalid_status": "فایل زیرنویس معتبر نیست.",
+ "too_large_status": "حداکثر حجم فایل زیرنویس ۱ مگابایت است.",
+ "unsafe_name_label": "escape",
+ "unsafe_name_no_traversal_label": true,
+ "guest_content_status": 404,
+ "guest_delete_status": 404,
+ "owner_still_has_track": true,
+ "server_prefs_size": 33,
+ "new_session_size_input": "33",
+ "new_session_font": "33px",
+ "after_episode_switch_size_input": "33",
+ "deleted_count_drop": 1,
+ "track_list_after_delete_reload": [
+  "بدون زیرنویس",
+  "escape"
+ ]
+}

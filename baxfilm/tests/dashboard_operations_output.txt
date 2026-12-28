@@ -1,0 +1,29 @@
+{
+ "profile_db": [
+  "Tester Display",
+  "Dashboard functional test bio"
+ ],
+ "profile_flash_shown": true,
+ "settings_account_db": [
+  "tester.new@test.local",
+  "en"
+ ],
+ "settings_account_restored": [
+  "tester@test.local",
+  "fa"
+ ],
+ "password_hash_changed": true,
+ "login_with_new_password": true,
+ "password_restored_login_ok": true,
+ "unread_before_mark": 4,
+ "unread_after_mark": 0,
+ "notifications_after_delete": 0,
+ "history_rows_before_clear": 5,
+ "history_rows_after_clear": 0,
+ "room_name_after_edit": "Sync test room (edited)",
+ "room_name_restored": "Sync test room",
+ "room_status_after_toggle": "closed",
+ "room_deleted": true,
+ "non_owner_edit_status": 404,
+ "non_owner_name_unchanged": true
+}

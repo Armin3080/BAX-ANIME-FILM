@@ -1,0 +1,18 @@
+{
+ "guest_initial_banned": false,
+ "ban_db_after_click": true,
+ "banned_guest_login_blocked": true,
+ "unban_db_after_click": false,
+ "unbanned_guest_can_login": true,
+ "guest_role_before": "user",
+ "guest_role_after_promote": "admin",
+ "guest_role_after_demote": "user",
+ "admin_self_role_before": "admin",
+ "admin_self_role_after": "admin",
+ "self_ban_form_present": false,
+ "non_admin_admin_page_status": 403,
+ "non_admin_landed_on": "/admin/users",
+ "room_row_present": true,
+ "room_status_after_close": "closed",
+ "room_deleted_in_db": true
+}

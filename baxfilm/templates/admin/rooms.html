@@ -1,0 +1,47 @@
+{% extends 'admin/layout.html' %}
+{% block admin_title %}{{ t('admin.nav_rooms') }}{% endblock %}
+{% block admin_sub %}{{ t('admin.rooms_hint') }}{% endblock %}
+
+{% block admin_content %}
+<div class="card glass table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ t('admin.col_room') }}</th>
+        <th>{{ t('rooms.code') }}</th>
+        <th>{{ t('admin.col_owner') }}</th>
+        <th>{{ t('admin.col_state') }}</th>
+        <th>{{ t('admin.col_online') }}</th>
+        <th>{{ t('admin.col_actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rooms %}
+      <tr>
+        <td>{{ r.name }}{% if r.is_private %} <span class="badge">{{ t('rooms.private') }}</span>{% endif %}</td>
+        <td class="mono">{{ r.code }}</td>
+        <td>{{ r.owner.name if r.owner else '—' }}</td>
+        <td><span class="badge {{ 'badge-ok' if r.status == 'open' else 'badge-bad' }}">{{ t('room.live') if r.status == 'open' else t('history.closed') }}</span></td>
+        <td>{{ online.get(r.id, 0) }}</td>
+        <td>
+          <div class="table-actions">
+            {% if r.status == 'open' %}
+            <form method="post" action="{{ url_for('admin.close_room', room_id=r.id) }}" data-confirm="{{ t('admin.confirm_close') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-xs" type="submit">{{ t('admin.close_room') }}</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('admin.delete_room', room_id=r.id) }}" data-confirm="{{ t('admin.confirm_delete_room') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-danger btn-xs" type="submit">{{ t('admin.delete_room') }}</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">{{ t('admin.no_items') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

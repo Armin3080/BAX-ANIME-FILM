@@ -1,0 +1,164 @@
+{% extends '_dash_shell.html' %}
+{% import '_macros.html' as ui with context %}
+{% block title %}{{ t('nav.dashboard') }}{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block dash_main %}
+<section class="container dash">
+  <header class="dash-hero glass">
+    <div class="dash-welcome">
+      <img class="avatar avatar-xl" src="{{ current_user.avatar_src }}" alt="">
+      <div>
+        <p class="eyebrow">{{ t('nav.dashboard') }}</p>
+        <h1>{{ t('dash.welcome', current_user.name) }}</h1>
+        <p class="muted">{{ t('dash.subtitle') }}</p>
+      </div>
+    </div>
+    <div class="dash-actions">
+      <a class="btn btn-primary" href="{{ url_for('rooms.wizard_page') }}">{{ t('dash.create_room') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('dashboard.room_management') }}">{{ t('dashrooms.title') }}</a>
+      <a class="btn btn-ghost" href="#join">{{ t('dash.join_room') }}</a>
+    </div>
+  </header>
+
+  <div class="stat-grid">
+    <div class="stat glass"><span class="stat-num" data-count="{{ stats.rooms }}">{{ stats.rooms }}</span><span class="stat-label">{{ t('dash.stat_rooms') }}</span></div>
+    <div class="stat glass"><span class="stat-num" data-count="{{ stats.watched }}">{{ stats.watched }}</span><span class="stat-label">{{ t('dash.stat_watched') }}</span></div>
+  </div>
+
+  <div class="dash-grid">
+    <article class="card glass" id="account">
+      <h2>{{ t('dash.account') }}</h2>
+      <dl class="kv">
+        <dt>{{ t('form.username') }}</dt><dd>@{{ current_user.username }}</dd>
+        <dt>{{ t('form.email') }}</dt><dd>{{ current_user.email }}</dd>
+        <dt>{{ t('dash.role') }}</dt><dd>{{ t('dash.role_admin') if current_user.is_admin else t('dash.role_user') }}</dd>
+        <dt>{{ t('dash.joined') }}</dt><dd>{{ current_user.created_at|datefmt('%Y-%m-%d') }}</dd>
+        <dt>{{ t('dash.last_login') }}</dt><dd>{{ current_user.last_login_at|datefmt if current_user.last_login_at else '—' }}</dd>
+      </dl>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard.profile') }}">{{ t('dash.edit_profile') }}</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard.settings') }}">{{ t('nav.settings') }}</a>
+      </div>
+    </article>
+
+    <article class="card glass" id="join">
+      <h2>{{ t('dash.join_room') }}</h2>
+      <p class="muted">{{ t('dash.join_hint') }}</p>
+      <form method="post" action="{{ url_for('rooms.join_by_code') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">
+          <span class="field-label">{{ t('dash.join_code') }}</span>
+          <input class="input input-code" name="code" maxlength="12" autocomplete="off" required data-code-input>
+        </label>
+        <label class="field">
+          <span class="field-label">{{ t('form.room_password') }}</span>
+          <input class="input" type="password" name="password" autocomplete="off">
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">{{ t('btn.join') }}</button>
+      </form>
+    </article>
+
+    <article class="card glass card-wide" id="active-rooms">
+      <div class="card-head">
+        <h2>{{ t('dash.active_rooms') }}</h2>
+        <a class="link-more" href="{{ url_for('rooms.listing') }}">{{ t('btn.view_all') }}</a>
+      </div>
+      {% if active_rooms %}
+        <div class="room-cards">
+          {% for m in active_rooms %}
+            <a class="room-card" href="{{ url_for('rooms.room', code=m.room.code) }}">
+              <span class="room-card-title">{{ m.room.name }}</span>
+              <span class="muted small">{{ t('rooms.code') }}: {{ m.room.code }} · {{ t('role.' ~ m.role) }}</span>
+              <span class="chip chip-live">{{ t('room.live') }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">{{ t('dash.active_rooms_empty') }}</p>
+      {% endif %}
+    </article>
+
+    <article class="card glass" id="history">
+      <div class="card-head">
+        <h2>{{ t('dash.recent_activity') }}</h2>
+        <a class="link-more" href="{{ url_for('dashboard.history') }}">{{ t('dash.view_history') }}</a>
+      </div>
+      {% if history %}
+        <ul class="list">
+          {% for h in history %}
+            <li><span>{{ h.title }}</span><small class="muted">{{ h.watched_at|datefmt }}</small></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('dash.recent_empty') }}</p>
+      {% endif %}
+    </article>
+
+
+    <article class="card glass" id="room-history">
+      <h2>{{ t('dash.room_history') }}</h2>
+      {% if room_history %}
+        <ul class="list">
+          {% for p in room_history %}
+            <li>
+              <span>{{ p.room.name if p.room else '—' }}</span>
+              <small class="muted">{{ t('role.' ~ p.role) }} · {{ p.joined_at|datefmt('%Y-%m-%d') }}</small>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('dash.room_history_empty') }}</p>
+      {% endif %}
+    </article>
+
+    <article class="card glass" id="notifications">
+      <div class="card-head">
+        <h2>{{ t('dash.notifications') }}</h2>
+        <form method="post" action="{{ url_for('dashboard.mark_notifications_read') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-xs" type="submit">{{ t('btn.mark_read') }}</button>
+        </form>
+      </div>
+      {% if notifications %}
+        <ul class="list notif-list">
+          {% for n in notifications %}
+            <li class="{{ 'is-unread' if not n.is_read }}">
+              <div>
+                <strong>{{ tp(n.title, n.param) }}</strong>
+                {% if n.body %}<p class="muted small">{{ t(n.body) }}</p>{% endif %}
+              </div>
+              {% if n.link %}<a class="btn btn-ghost btn-xs" href="{{ n.link }}">{{ t('btn.open') }}</a>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('dash.notifications_empty') }}</p>
+      {% endif %}
+    </article>
+
+    <article class="card glass" id="quick-settings">
+      <h2>{{ t('dash.quick_settings') }}</h2>
+      <div class="quick-list">
+        <div class="quick-row">
+          <span>{{ t('dash.quick_language') }}</span>
+          <div class="lang-switch">
+            <a href="{{ url_for('main.set_language', code='fa') }}" class="{{ 'is-on' if lang == 'fa' }}">فا</a>
+            <a href="{{ url_for('main.set_language', code='en') }}" class="{{ 'is-on' if lang == 'en' }}">EN</a>
+          </div>
+        </div>
+        <a class="quick-row" href="{{ url_for('dashboard.settings') }}"><span>{{ t('nav.settings') }}</span><span>›</span></a>
+        <a class="quick-row" href="{{ url_for('dashboard.profile') }}"><span>{{ t('nav.profile') }}</span><span>›</span></a>
+        {% if current_user.is_admin %}
+          <a class="quick-row" href="{{ url_for('admin.index') }}"><span>{{ t('dash.quick_admin') }}</span><span>›</span></a>
+        {% endif %}
+      </div>
+    </article>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

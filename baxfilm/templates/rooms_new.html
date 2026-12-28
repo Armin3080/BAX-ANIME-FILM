@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('js.wizard.title') }}{% endblock %}
+{% block body_class %}page-wizard{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/room.css') }}?v=cf9">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wizard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="wizard" data-anime-id="{{ anime_id or '' }}">
+  <header class="wiz-head">
+    <div class="wiz-title-group">
+      <span class="wiz-mark" aria-hidden="true"><svg class="ic"><use href="#i-tv"/></svg><i></i></span>
+      <div class="wiz-title">
+        <span class="wiz-eyebrow"><svg class="ic"><use href="#i-sparkle"/></svg>{{ t('js.wizard.eyebrow') }}</span>
+        <h1>{{ t('js.wizard.title') }}</h1>
+        <p class="wiz-intro">{{ t('js.wizard.intro') }}</p>
+      </div>
+    </div>
+    <a class="btn btn-ghost btn-sm wiz-cancel" href="{{ url_for('rooms.listing') }}"><svg class="ic"><use href="#i-chevron"/></svg>{{ t('js.wizard.back') }}</a>
+    <ol class="wiz-steps" id="wizSteps" aria-label="{{ t('js.wizard.title') }}">
+      <li data-step="1"><span class="wiz-dot">1</span><span>{{ t('js.wizard.step_source') }}</span></li>
+      <li data-step="2"><span class="wiz-dot">2</span><span>{{ t('js.wizard.step_episodes') }}</span></li>
+      <li data-step="3"><span class="wiz-dot">3</span><span>{{ t('js.wizard.step_details') }}</span></li>
+      <li data-step="4"><span class="wiz-dot">4</span><span>{{ t('js.wizard.step_review') }}</span></li>
+    </ol>
+  </header>
+
+  <div class="wiz-card glass">
+    <!-- step 1: source -->
+    <div class="wiz-pane" data-pane="1">
+      <div class="seg wiz-kind" role="radiogroup">
+        <label><input type="radio" name="kind" value="anime" checked><span><svg class="ic"><use href="#i-tv"/></svg>{{ t('js.wizard.type_anime') }}</span></label>
+        <label><input type="radio" name="kind" value="series"><span><svg class="ic"><use href="#i-tv"/></svg>{{ t('js.wizard.type_series') }}</span></label>
+        <label><input type="radio" name="kind" value="movie"><span><svg class="ic"><use href="#i-film"/></svg>{{ t('js.wizard.type_movie') }}</span></label>
+      </div>
+
+      <div class="wiz-search-box" id="wizSearchBox">
+        <label class="field">
+          <span class="sr-only">{{ t('js.wizard.search') }}</span>
+          <div class="wiz-search-row">
+            <input class="input" id="wizSearch" type="search" maxlength="100" placeholder="{{ t('js.wizard.search_anime_ph') }}" autocomplete="off">
+            <button class="btn btn-primary btn-sm" type="button" id="wizSearchBtn">{{ t('js.wizard.search') }}</button>
+          </div>
+        </label>
+        <p class="muted small" id="wizSearchHint">{{ t('js.wizard.anime_pick_hint') }}</p>
+        <div class="wiz-results" id="wizResults" role="listbox" aria-label="{{ t('js.wizard.search') }}"></div>
+      </div>
+
+      <div class="wiz-selected" id="wizSelected" hidden></div>
+      <button class="btn btn-ghost btn-sm" type="button" id="wizManual">{{ t('js.wizard.manual') }}</button>
+    </div>
+
+    <!-- step 2: episodes -->
+    <div class="wiz-pane" data-pane="2" hidden>
+      <p class="wiz-hint" id="wizHint"></p>
+      <div class="wiz-seasons" id="wizSeasons" hidden></div>
+      <div id="episodeManager" class="ep-mount"></div>
+    </div>
+
+    <!-- step 3: details -->
+    <div class="wiz-pane" data-pane="3" hidden>
+      <label class="field">
+        <span class="field-label">{{ t('js.wizard.name') }}</span>
+        <input class="input" id="wizName" maxlength="120" required>
+      </label>
+      <label class="field">
+        <span class="field-label">{{ t('js.wizard.description') }}</span>
+        <textarea class="input" id="wizDescription" rows="2" maxlength="500"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" id="wizPrivate"><span>{{ t('js.wizard.private') }}</span></label>
+      <label class="field">
+        <span class="field-label">{{ t('js.wizard.password') }}</span>
+        <input class="input" id="wizPassword" type="password" maxlength="64" autocomplete="new-password">
+      </label>
+    </div>
+
+    <!-- step 4: review -->
+    <div class="wiz-pane" data-pane="4" hidden>
+      <div class="wiz-review" id="wizReview"></div>
+    </div>
+
+    <p class="wiz-error" id="wizError" role="alert" hidden></p>
+
+    <footer class="wiz-foot">
+      <button class="btn btn-ghost" type="button" id="wizBack">{{ t('js.wizard.back') }}</button>
+      <button class="btn btn-primary wiz-next" type="button" id="wizNext"><span>{{ t('js.wizard.next') }}</span><svg class="ic"><use href="#i-chevron"/></svg></button>
+    </footer>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/episodes.js') }}?v=cf9" defer></script>
+<script src="{{ url_for('static', filename='js/wizard.js') }}?v=cf9" defer></script>
+{% endblock %}

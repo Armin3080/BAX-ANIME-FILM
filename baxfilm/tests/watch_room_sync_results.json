@@ -1,0 +1,115 @@
+{
+ "roles": {
+  "host_controller": "true",
+  "guest_controller": "false"
+ },
+ "play_latency_ms": 92,
+ "play_drift_ms_steady": [
+  95,
+  70,
+  72,
+  62,
+  43,
+  -14,
+  35,
+  31,
+  26,
+  21,
+  21,
+  23
+ ],
+ "pause_latency_ms": 35,
+ "pause_position_host_vs_guest_ms": -15,
+ "seek_forward_to_60_latency_ms": 35,
+ "seek_back_to_20_latency_ms": 63,
+ "playing_drift_ms": [
+  43,
+  34,
+  30,
+  22,
+  22,
+  17,
+  21,
+  17,
+  21,
+  16,
+  18,
+  16,
+  21,
+  21,
+  17,
+  18
+ ],
+ "rate_change_latency_ms": 48,
+ "rate_drift_ms_at_1_5x": [
+  24,
+  22,
+  27,
+  19,
+  27,
+  21,
+  13,
+  20,
+  22,
+  22
+ ],
+ "reconnect_socket_ms": 82,
+ "reconnect_drift_after_2_5s_ms": 6,
+ "late_join_started_before_ready": false,
+ "late_join_ready_after_ms": 6374,
+ "late_join_drift_ms_after_ready_2_5s": 8,
+ "late_join_paused_before_ready": true,
+ "client_stats": {
+  "host": {
+   "applied": 14,
+   "stale": 0,
+   "duplicates": 0,
+   "seeks": 1,
+   "rateCorrections": 0,
+   "rttMs": 9,
+   "offsetMs": -1,
+   "probes": 6,
+   "drift_ms": null,
+   "event_lag_ms": null
+  },
+  "guest": {
+   "applied": 13,
+   "stale": 0,
+   "duplicates": 3,
+   "seeks": 2,
+   "rateCorrections": 12,
+   "rttMs": 10,
+   "offsetMs": 0,
+   "probes": 11,
+   "drift_ms": {
+    "n": 37,
+    "median": 23,
+    "p95_abs": 61,
+    "max_abs": 110
+   },
+   "event_lag_ms": {
+    "n": 7,
+    "median": 17.2,
+    "p95_abs": 19.6,
+    "max_abs": 34.5
+   }
+  },
+  "late": {
+   "applied": 6,
+   "stale": 0,
+   "duplicates": 0,
+   "seeks": 2,
+   "rateCorrections": 0,
+   "rttMs": 34,
+   "offsetMs": -5,
+   "probes": 5,
+   "drift_ms": {
+    "n": 2,
+    "median": 13.0,
+    "p95_abs": 13,
+    "max_abs": 13
+   },
+   "event_lag_ms": null
+  }
+ }
+}

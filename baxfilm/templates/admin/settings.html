@@ -1,0 +1,51 @@
+{% extends 'admin/layout.html' %}
+{% import '_macros.html' as ui with context %}
+{% block admin_title %}{{ t('admin.settings_title') }}{% endblock %}
+{% block admin_sub %}{{ t('admin.settings_sub') }}{% endblock %}
+
+{% block admin_content %}
+<form method="post" class="form-stack" novalidate enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div class="settings-grid">
+    <section class="card glass form-stack">
+      <h2>{{ t('admin.settings_site') }}</h2>
+      {{ ui.field(form.site_name) }}
+      {{ ui.field(form.announcement) }}
+      {{ ui.check(form.allow_registration) }}
+    </section>
+    <section class="card glass form-stack">
+      <h2>{{ t('admin.settings_rooms') }}</h2>
+      {{ ui.field(form.max_room_participants) }}
+      <p class="note">{{ t('room.voice_help') }}</p>
+    </section>
+    <section class="card glass form-stack">
+      <h2>{{ t('admin.settings_hero') }}</h2>
+      {% if site.hero_background %}
+        <p class="note">{{ t('admin.hero_current') }}:</p>
+        <img class="hero-preview" src="{{ url_for('main.branding_media', filename=site.hero_background) }}" alt="" width="240">
+      {% endif %}
+      {{ ui.field(form.hero_image, hint='admin.hero_hint') }}
+      {{ ui.check(form.hero_remove) }}
+      {{ ui.field(form.hero_overlay) }}
+    </section>
+    <section class="card glass form-stack">
+      <h2>{{ t('admin.settings_animeverse') }}</h2>
+      {{ ui.check(form.animeverse_button) }}
+      {{ ui.field(form.animeverse_apk_url, hint='form.url_hint') }}
+      {{ ui.field(form.animeverse_github_url, hint='form.url_hint') }}
+    </section>
+    <section class="card glass form-stack card-wide">
+      <h2>{{ t('admin.settings_social') }}</h2>
+      <div class="form-grid">
+        {{ ui.field(form.social_x, hint='form.url_hint') }}
+        {{ ui.field(form.social_instagram, hint='form.url_hint') }}
+        {{ ui.field(form.social_telegram, hint='form.url_hint') }}
+        {{ ui.field(form.social_github, hint='form.url_hint') }}
+      </div>
+    </section>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit">{{ t('admin.settings_save') }}</button>
+  </div>
+</form>
+{% endblock %}

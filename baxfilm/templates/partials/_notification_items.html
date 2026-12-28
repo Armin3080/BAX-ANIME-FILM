@@ -1,0 +1,21 @@
+{% if items %}
+<ul class="notif-mini">
+  {% for n in items %}
+  <li class="notif-item kind-{{ n.kind or 'info' }} {{ 'is-unread' if not n.is_read }}">
+    <span class="notif-dot" aria-hidden="true"></span>
+    <div class="notif-text">
+      <strong>{{ tp(n.title, n.param) }}</strong>
+      {% if n.body %}<p>{{ t(n.body) }}</p>{% endif %}
+      <time datetime="{{ n.created_at.isoformat() }}">{{ n.created_at|datefmt('%Y-%m-%d %H:%M') }}</time>
+    </div>
+    {% if n.link %}<a class="notif-open" href="{{ n.link }}">{{ t('btn.open') }}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="notif-empty">
+  <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+  <strong>{{ t('dash.notifications_empty') }}</strong>
+  <p>{{ t('notif.empty_hint') }}</p>
+</div>
+{% endif %}

@@ -1,0 +1,32 @@
+{% extends '_dash_shell.html' %}
+{% block title %}{{ t('nav.notifications') }}{% endblock %}
+{% block body_class %}page-notifications{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-rooms.css') }}">{% endblock %}
+{% block dash_main %}
+<section class="container manage-rooms notification-page">
+  <header class="manage-head">
+    <div><a class="link-more" href="{{ url_for('dashboard.dashboard') }}">{{ t('nav.dashboard') }}</a>
+    <h1><svg class="ic"><use href="#i-bell"/></svg>{{ t('nav.notifications') }}</h1></div>
+  </header>
+  <div class="manage-toolbar">
+    <form method="post" action="{{ url_for('dashboard.mark_notifications_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost" type="submit">{{ t('notif.read_all') }}</button>
+    </form>
+    <form method="post" data-confirm="{{ t('notif.confirm_delete') }}" action="{{ url_for('dashboard.delete_notifications') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger" type="submit">{{ t('notif.delete_all') }}</button>
+    </form>
+  </div>
+  <div class="notif-tabs">
+    {% for value in ['all', 'unread', 'read'] %}
+    <a href="{{ url_for('dashboard.notifications', view=value) }}" {{ 'aria-current=page' if view == value }}>{{ t('notif.' ~ value) }}</a>
+    {% endfor %}
+  </div>
+  <div class="card glass">{% with items=page.items %}{% include 'partials/_notification_items.html' %}{% endwith %}</div>
+  <div class="manage-toolbar">
+    {% if page.has_prev %}<a class="btn btn-ghost" href="{{ url_for('dashboard.notifications', view=view, page=page.prev_num) }}">{{ t('notif.prev') }}</a>{% endif %}
+    {% if page.has_next %}<a class="btn btn-ghost" href="{{ url_for('dashboard.notifications', view=view, page=page.next_num) }}">{{ t('notif.next') }}</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

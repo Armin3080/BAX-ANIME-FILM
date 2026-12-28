@@ -1,0 +1,27 @@
+{% extends '_dash_shell.html' %}
+{% block title %}{{ t('dashrooms.edit') if room else t('dashrooms.personal') }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-rooms.css') }}">{% endblock %}
+{% block dash_main %}
+<section class="container manage-rooms">
+  <header class="manage-head"><div>
+    <a class="link-more" href="{{ url_for('dashboard.room_management') }}">{{ t('dashrooms.title') }}</a>
+    <h1>{{ t('dashrooms.edit') if room else t('dashrooms.personal') }}</h1>
+  </div></header>
+  <form method="post" enctype="multipart/form-data" class="card glass form-stack manage-form">
+    {{ form.hidden_tag() }}
+    <label class="field"><span class="field-label">{{ t('form.room_name') }}</span>{{ form.name(class_='input', maxlength=120) }}</label>
+    <label class="field"><span class="field-label">{{ t('form.description') }}</span>{{ form.description(class_='input', rows=3, maxlength=500) }}</label>
+    <label class="check">{{ form.is_private() }}<span>{{ t('form.private_room') }}</span></label>
+    <label class="field"><span class="field-label">{{ t('form.room_password') }}</span>
+      <input class="input" type="password" name="password" maxlength="64" autocomplete="new-password">
+    </label>
+    {% if room and room.has_password %}<label class="check"><input type="checkbox" name="clear_password" value="1"><span>{{ t('dashrooms.clear_password') }}</span></label>{% endif %}
+    {% if not room %}
+    <label class="field"><span class="field-label">{{ t('dashrooms.file') }}</span>
+      <input class="input" type="file" name="video" accept="video/*,.mkv" required>
+    </label>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">{{ t('dashrooms.save') if room else t('dash.create_room') }}</button>
+  </form>
+</section>
+{% endblock %}
