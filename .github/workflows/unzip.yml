@@ -1,5 +1,5 @@
 
-name: Extract BAXFILM Deploy
+name: Extract BAXFILM Final Release
 
 on:
   workflow_dispatch:
@@ -17,12 +17,14 @@ jobs:
 
       - name: Extract BAXFILM ZIP
         run: |
-          if [ ! -f "BAXFILM-deploy.zip" ]; then
-            echo "BAXFILM-deploy.zip not found!"
+          ZIP_FILE="BAXFILM-final-release.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "$ZIP_FILE not found!"
             exit 1
           fi
 
-          unzip -o "BAXFILM-deploy.zip" -d .
+          unzip -o "$ZIP_FILE" -d .
 
       - name: Commit extracted files
         run: |
@@ -30,5 +32,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
-          git commit -m "Extract BAXFILM deployment files" || echo "No changes"
+          git commit -m "Deploy BAXFILM final release" || echo "No changes"
           git push
